@@ -1,0 +1,261 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Análisis Comparativo del Desempeño de Modelos de Reconocimiento Automático de Voz en la Transcripción de Clases Universitarias en Español\\
+}
+
+\author{
+\begin{tabular}{@{}p{0.48\textwidth}@{\hspace{0.02\textwidth}}p{0.48\textwidth}@{}}
+
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\centering
+\small
+\textbf{1\textsuperscript{st} María Daniela Bozza Villacís}\par
+\vspace{0.3em}
+\textit{Facultad de Ingeniería en Electricidad y Computación}\par
+\textit{Escuela Superior Politécnica del Litoral}\par
+Guayaquil, Ecuador\par
+marbozza@espol.edu.ec
+\end{minipage}
+&
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\centering
+\small
+\textbf{2\textsuperscript{nd} Hillary Guisella Merino Pluas}\par
+\vspace{0.3em}
+\textit{Facultad de Ingeniería en Electricidad y Computación}\par
+\textit{Escuela Superior Politécnica del Litoral}\par
+Guayaquil, Ecuador\par
+himerino@espol.edu.ec
+\end{minipage}\\[1.2em]
+
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\centering
+\small
+\textbf{3\textsuperscript{rd} Maycol Nelson Montalvan Borbor}\par
+\vspace{0.3em}
+\textit{Facultad de Ingeniería en Electricidad y Computación}\par
+\textit{Escuela Superior Politécnica del Litoral}\par
+Guayaquil, Ecuador\par
+maycmont@espol.edu.ec
+\end{minipage}&
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\centering
+\small
+\textbf{4\textsuperscript{th} Paola Isabel Reyes Granados}\par
+\vspace{0.3em}
+\textit{Facultad de Ingeniería en Electricidad y Computación}\par
+\textit{Escuela Superior Politécnica del Litoral}\par
+Guayaquil, Ecuador\par
+paoreyes@espol.edu.ec
+\end{minipage}\end{tabular}
+}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+\end{IEEEkeywords}
+
+\section{Introducción}\label{sec:intro}
+El reconocimiento automático de voz (ASR) consiste en el procesamiento de señales de audio para su posterior transcripción a lenguaje escrito. Si bien en sus inicios presentaba capacidades limitadas, actualmente se emplea en una gran variedad de industrias y en dispositivos de uso cotidiano debido a los avances en las arquitecturas de aprendizaje profundo y en el procesamiento de grandes volúmenes de datos \cite{pmlr-v202-radford23a}.
+
+En el ámbito educativo, la transcripción automática de clases constituye una herramienta fundamental para ampliar la accesibilidad al contenido hablado y enriquecer los recursos de aprendizaje \cite{FalvoJr2024EnhancingLO}. En Ecuador, según el Consejo Nacional para la Igualdad de Discapacidades, a junio de 2026, se contabilizaban 64\,173 personas con discapacidad auditiva calificada, lo que representa el 12,66\,\% de las 507\,024 personas con discapacidad en el país \cite{CONADIS2026discapacidad}. Por lo tanto, es indispensable garantizar transcripciones de calidad para facilitar la inclusión académica de este grupo prioritario. 
+
+Aunque la precisión de estos modelos ASR ha mejorado sustancialmente, su desempeño depende de factores como el ruido ambiental, la acústica del entorno, el habla espontánea y la presencia de vocabulario especializado, que afectan la calidad de las transcripciones. Adicionalmente, el rendimiento varía considerablemente según el modelo utilizado. Estudios en entornos de aprendizaje reales evidencian estas dificultades; por ejemplo, Cao et al. \cite{Cao2023ACA} reportaron tasas de error por palabra (WER) superiores al 82\,\% al evaluar sistemas comerciales como Google Speech y modelos como Whisper en interacciones de aula.
+
+Para elegir el sistema más adecuado, la literatura reciente ha abordado la selección de sistemas ASR mediante evaluaciones comparativas en inglés \cite{ferraro2023benchmarking}, turco \cite{kamali2025benchmarking}, español médico \cite{carrillo2026benchmarking} y video-clases con proveedores comerciales \cite{FalvoJr2024EnhancingLO}. Estos estudios coinciden en que el desempeño depende del idioma, de las condiciones del audio, de la métrica de evaluación y de los procedimientos de normalización del texto, los cuales pueden alterar sustancialmente los resultados. No obstante, en la literatura revisada no se identificó una evaluación comparativa de modelos ASR de código abierto, evaluada mediante WER y validada estadísticamente, aplicada a clases universitarias en español.
+
+Este trabajo se enmarca en el proyecto NexoSign, propuesto por el doctor Miguel Realpe a EPICS en IEEE, cuyo objetivo es traducir en tiempo real el habla de clases universitarias a glosas de Lengua de Señas Ecuatoriana (LSEC) para estudiantes sordos. Dicho sistema se compone de tres módulos: reconocimiento automático de voz, traducción de texto a glosas y representación visual. La presente investigación se centra exclusivamente en el primer módulo.
+
+Este artículo presenta dos aportes. El primero es una evaluación comparativa de ocho modelos ASR de código abierto al transcribir clases universitarias en español. El desempeño se mide mediante WER y tiempo de procesamiento; además, se evalúa el efecto del ruido de fondo y la velocidad de locución sobre ambas métricas. Con el fin de aportar evidencia empírica para seleccionar el modelo adecuado para el proyecto NexoSign. El segundo aporte es el dataset utilizado, un conjunto de nueve grabaciones de clases universitarias en español con sus transcripciones humanas de referencia, documentado y puesto a disposición de la comunidad en un repositorio público.\footnote{\url{https://github.com/MaycolMont/mic-grupo-5}} Este recurso busca facilitar que puedan reutilizarlo, reproducir los experimentos y comparar nuevos modelos bajo las mismas condiciones.
+
+El resto del documento se organiza de la siguiente manera. La Sección~\ref{sec:revision} revisa los fundamentos de las arquitecturas ASR, las evaluaciones comparativas previas, el uso de ASR en entornos educativos y los factores que afectan su desempeño. La Sección~\ref{sec:metodología} describe el corpus de clases, los modelos evaluados, el preprocesamiento y las métricas empleadas. La Sección~\ref{sec:resultados} presenta y discute los resultados obtenidos. Finalmente, la Sección~\ref{sec:conclusiones} expone las conclusiones y el trabajo futuro.
+
+\section {Revisión Literaria}\label{sec:revision}
+
+El análisis de la literatura revela que, si bien se han realizado múltiples evaluaciones comparativas sobre el reconocimiento automático de voz, los antecedentes metodológicos presentan diferencias sustanciales en su enfoque y en el preprocesamiento. Investigaciones como las de Kamali et al. \cite{kamali2025benchmarking} y Yerramreddy et al. \cite{yerramreddy2024speech} señalan que las métricas de rendimiento, tales como la Tasa de Error por Palabra (WER), se ven drásticamente alteradas por la aplicación de técnicas de normalización, eliminación de palabras vacías y \textit{stemming}, lo que dificulta la comparabilidad entre estudios. 
+
+\subsection{Fundamentos y Arquitecturas de Aprendizaje Profundo en ASR}\label{subsec:arquitecturas}
+
+Las tres grandes familias de arquitecturas que predominan actualmente son:
+
+1. Modelos Encoder-Decoder basados en Transformers: Característicos de la familia Whisper, estos aprovechan el entrenamiento supervisado a gran escala; su notable robustez general se debe a los cientos de miles de horas de audio multilingüe utilizadas.
+
+2. Modelos con Clasificación Temporal Conexionista (CTC) y Conformer: Resultado de la combinación de dos tipos de capas, convolutivas para extracción de características locales y de autoatención para la captura de dependencias globales de largo alcance. Modelos como Wav2Vec2 y w2v-BERT hacen uso de esta arquitectura.
+
+3. Modelos con Representaciones Autosupervisadas(SSL): Principalmente basados en miles de horas de audio no etiquetado, son preentrenados con tareas de contraste o enmascaramiento, lo que reduce su dependencia de datos transcritos manualmente.
+
+La elección de determinado tipo de arquitectura influye en factores como la latencia, sensibilidad al ruido y la tasa de error por palabra.
+
+\subsection{Evaluación de sistemas de reconocimiento de voz}\label{subsec:evaluacion}
+
+Las evaluaciones realizadas en la literatura científica evidencian resultados heterogéneos dependiendo del conjunto de datos e idioma evaluado, así como de las características arquitectónicas de cada sistema. Para asegurar un protocolo reproducible y sin modificaciones arbitrarias, se evalúa un conjunto selecto de arquitecturas en configuración \textit{zero-shot}.
+
+\begin{table}[htbp]
+\caption{Resumen de arquitecturas y entrenamiento de los modelos ASR evaluados.}
+\label{tab:modelos_asr_resumido}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{p{2cm} p{3cm} X}
+\toprule
+\textbf{Modelo} & \textbf{Arquitectura / Conexiones} & \textbf{Entrenamiento (Algoritmo / Dataset)} \\
+\midrule
+\textbf{Wav2Vec 2.0} & CNN combinadas con capas Transformer. & Autosupervisado (contraste) / LibriSpeech y audio masivo sin etiquetar. \\
+\addlinespace[0.3em]
+\textbf{Canary-1B-v2} & Transformer (Conformer / Encoder-Decoder). & Supervisado multitarea a gran escala / Corpus multilingüe masivo. \\
+\addlinespace[0.3em]
+\textbf{Parakeet-TDT-0.6B-v3} & Transducer (TDT - Token-And-Duration) optimizado. & Optimización CTC/Transducer / Datos de voz en inglés y multilingües. \\
+\addlinespace[0.3em]
+\textbf{Vosk} & Redes neuronales profundas (DNN) y HMM/TDNN híbridos. & Acústico-lingüístico con grafos / Datasets abiertos (LibriSpeech, Common Voice). \\
+\addlinespace[0.3em]
+\textbf{SpeechBrain} & Bloques neuronales flexibles y modulares. & Supervisado modular / Datasets académicos estándar (LibriSpeech). \\
+\addlinespace[0.3em]
+\textbf{Whisper Large-v3} & Transformer end-to-end (Codificador-Decodificador de 32 capas). & Supervisado multitarea / 680k horas de audio multilingüe. \\
+\addlinespace[0.3em]
+\textbf{Whisper Large v3-turbo} & Transformer (Codificador de 32 capas, Decodificador de 4 capas). & Destilación y ajuste supervisado / Derivado de Whisper Large-v3. \\
+\addlinespace[0.3em]
+\textbf{Whisper Small} & Arquitectura Transformer de tamaño reducido (\textit{small}). & Supervisado multitarea / Subconjunto optimizado de Whisper. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Estos antecedentes justifican la necesidad de evaluar los modelos seleccionados en configuración zero-shot, con una lista concreta de arquitecturas a comparar que asegure un protocolo reproducible y sin modificaciones arbitrarias.
+
+\subsection{ASR en entornos educativos}\label{subsec:educativos}
+En el contexto escolar, Falvo Jr. et al. \cite{FalvoJr2024EnhancingLO} compararon cinco proveedores comerciales en 15 video-clases en portugués, inglés y español mediante la similitud léxica y una encuesta de 56 participantes. OpenAI obtuvo los mejores resultados globales, pero en español las diferencias entre proveedores no fueron estadísticamente significativas.
+
+Dado que las condiciones reales del aula agravan el problema, Cao et al. \cite{Cao2023ACA} compararon Google Speech y Whisper-medium en 31 grabaciones de quinto a octavo grado, con habla infantil espontánea, varios hablantes y ruido de aula, y el WER superó el 82\% en ambos sistemas. Por otro lado, Attia et al.  \cite{attia2025weak} abordaron un problema distinto: con 5\,235 horas de clases de matemáticas en inglés y transcripciones imprecisas, propusieron preentrenar con esas transcripciones y ajustar con pocas horas precisas, lo que redujo el WER a 16,54\% frente a 21,12\% del ajuste directo.
+
+\subsection{Factores que afectan el desempeño}\label{subsec:factores}
+El ruido afecta bastante el desempeño de los sistemas de ASR. Por ejemplo, en un estudio con ruido simulado sobre AISHELL-1 (mandarín), la tasa de error por carácter (CER, por sus siglas en inglés) de un modelo Transformer subió de 14,8\,\% a 39,7\,\% cuando la relación señal-ruido bajó de 5 dB a $-10$ dB \cite{lu2023speech}. 
+
+Por otro lado, Mohyuddin y Kwak \cite{mohyuddin2023accents} compararon seis sistemas ASR, cuatro comerciales y dos abiertos (DeepSpeech y NeMo) usando inglés hablado por nativos y por personas con seis lenguas maternas distintas, entre ellas el español. Además, probaron los audios con ruido y sin ruido de metro o de parque superpuesto. Como resultado, el WER cambió significativamente según el acento, pero no según el género, y los sistemas comerciales superaron a los abiertos. Sin embargo, usaron pasajes leídos de unas 70 palabras, y los mismos autores advierten que los corpus públicos podrían haberse usado para entrenar los modelos evaluados. 
+
+En español, se analizó Whisper \textit{small} con audios de México y Chile, y una parte de ellos tenía ruido urbano. Este análisis mostró que la incertidumbre estimada se relaciona solo de forma moderada con el WER ($r\approx 0{,}47$ en el mejor caso), lo que indica que el desempeño del modelo varía y es difícil de predecir \cite{rodriguez2024uncertainty}. 
+
+Finalmente, otro estudio sobre métodos de reducción de ruido para plataformas educativas reportó que un filtro de Wiener mejora en 25\,\% la precisión de identificación acústica. Aun así, esto se evaluó con clasificación de eventos sonoros y ruido sintético, y no con transcripción de habla \cite{barkovska2022study}.
+
+En cuanto al vocabulario especializado, en la revisión realizada no se encontraron estudios que midan su efecto en la transcripción de clases. Falvo Jr. et al. \cite{FalvoJr2024EnhancingLO} mencionan, como trabajo futuro, la necesidad de adaptar los sistemas al vocabulario técnico de cada curso. Asimismo, se ha reportado que un ajuste fino con elementos léxicos específicos mejora el reconocimiento en un dominio concreto.
+
+A partir de lo revisado, se adopta un diseño comparativo en el que ocho modelos de código abierto transcriben, sin ajuste adicional, los mismos audios de clases universitarias. Dado que la normalización del texto altera sustancialmente el WER, la referencia y la salida de cada modelo se procesan con las mismas reglas de normalización. Del mismo modo, todos los audios se procesan con el mismo procedimiento de segmentación y detección de voz. Finalmente, el desempeño se mide con el WER y el tiempo de procesamiento, y las diferencias entre modelos se analizan con pruebas estadísticas para muestras relacionadas, ya que todos procesan los mismos audios.
+
+\section{Metodología}\label{sec:metodología}
+Esta sección describe el procedimiento experimental empleado para comparar el desempeño de los modelos. Primero se presenta el dataset y su organización; luego, su normalización, fragmentación y caracterización. Posteriormente, se detalla la configuración del entorno y la prueba piloto, seguidas de la experimentación con los ocho modelos de reconocimiento automático de voz de código abierto. Finalmente, se explican el cálculo de las métricas, el análisis estadístico, la síntesis de los resultados y la implementación mediante scripts. En la Fig.~\ref{fig:diagrama_flujo} se detallan las etapas del procedimiento experimental.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\columnwidth]{box.png}
+    \caption{Diagrama de flujo de la metodología}
+    \label{fig:diagrama_flujo}
+\end{figure}
+
+\subsection{Dataset}\label{sec:dataset}
+Para la experimentación se utiliza un conjunto de 9 audios de clases universitarias en español en formato .mp3 que suman aproximadamente 10,5 horas. Cada audio tiene su transcripción humana de referencia en formato .txt. Los archivos se organizan en el repositorio del proyecto en dos carpetas de datos: \texttt{data/raw}, que contiene los audios originales y las transcripciones de referencia sin procesar, y \texttt{data/processed}, que contiene los audios preprocesados en formato WAV de 16 kHz y un solo canal.Por otro lado, las transcripciones generadas por los modelos se guardan en \texttt{outputs/hypotheses} y las métricas calculadas en \texttt{outputs/metrics}.
+El código y la estructura del experimento están disponibles en el repositorio del proyecto.
+\footnote{\url{https://github.com/MaycolMont/mic-grupo-5}}
+
+\begin{table}[htbp]
+\caption{Audios del dataset: asignatura y duración.}
+\label{tab:dataset}
+\centering
+\begin{tabular}{llc}
+\hline
+\textbf{ID} & \textbf{Asignatura} & \textbf{Duración} \\
+\hline
+A1 & Redes de datos & 1:08:49 \\
+A2 & Electricidad básica & 1:15:13 \\
+A3 & Álgebra lineal & 1:06:55 \\
+A4 & Física preuniversitaria & 0:50:21 \\
+A5 & Mecánica de maquinarias & 1:10:13 \\
+A6 & Sistemas de control & 1:09:45 \\
+A7 & Cálculo vectorial & 1:36:30 \\
+A8 & Inteligencia artificial & 1:07:47 \\
+A9 & Física mecánica & 1:02:27 \\
+\hline
+\textbf{Total} & & \textbf{10:28:00} \\
+\hline
+\end{tabular}
+\end{table}
+
+Los nueve audios corresponden a clases de asignaturas de ingeniería y ciencias, cada una con un único hablante, el docente (Tabla~\ref{tab:dataset}). Las transcripciones de referencia fueron elaboradas y corregidas manualmente por un equipo previo; algunas partieron de transcripciones automáticas de YouTube y fueron revisadas posteriormente. En este trabajo se verifica la calidad de cada referencia antes de la experimentación.
+
+\subsection{Fragmentación y Caracterización del dataset}\label{sec:fase1}
+Esta fase comprende la estructuración, la limpieza y el análisis de las variables involucradas en el rendimiento. Las grabaciones de 9 clases con sus respectivas transcripciones permiten someter a los modelos a condiciones de habla espontánea, que presentan un mayor reto que la lectura de textos limpios.
+Primero se normalizan las transcripciones, luego se fragmentan los audios y, finalmente, se caracteriza cada grabación según el ruido de fondo y la velocidad de locución.
+
+\textbf{Normalización.} Antes de comparar, las transcripciones de referencia se someten a un proceso de estandarización que evite desajustes artificiales entre la hipótesis del modelo y la transcripción real. Este proceso incluye conversión a minúsculas, eliminación de signos de puntuación, tratamiento de tildes, números y muletillas. Además, se verifica manualmente la calidad de cada referencia, ya que algunas partieron de transcripciones automáticas revisadas por el equipo previo.
+
+\textbf{Fragmentación.} Dado que cada audio dura aproximadamente 70 minutos, se dividen en fragmentos de hasta 20 segundos, de modo que todos los modelos puedan procesarlos bajo las mismas condiciones. Los cortes se realizan justo en las pausas de voz para evitar partir palabras. Como las referencias corresponden a la clase completa y no tienen marcas de tiempo, las hipótesis de los fragmentos se concatenan por audio y el WER se calcula por audio y no por fragmento.
+
+\textbf{Caracterización.} Cada audio se describe mediante dos variables. La primera es el ruido de fondo, que se cuantifica con la relación señal-ruido estimada en decibelios y se clasifica en tres niveles: bajo, medio y alto. La segunda es la velocidad de locución, definida como el número de palabras de la transcripción normalizada dividido entre la duración del audio en minutos, expresada en palabras por minuto. Los valores continuos se usan en el análisis de correlación, y las categorías, para describir el dataset.
+
+\subsection{Configuración del entorno}\label{sec:fase2}
+
+Esta fase comprende la preparación del entorno computacional sobre el cual se ejecutarán todos los modelos. Se utilizará la plataforma Kaggle con acceso a GPU, lo que permite procesar las 10,5 horas de audio en tiempos razonables, y se instalarán las librerías requeridas por cada modelo. Cabe recalcar que el hardware influye directamente en el tiempo de procesamiento, por lo que se documentará en qué dispositivo se ejecuta cada modelo  para que las mediciones sean comparables.
+
+\subsection{Prueba piloto}\label{sec:fase3}
+
+Antes de procesar el dataset completo, se realizará una prueba piloto con fragmentos cortos de audio, con el fin de detectar errores de configuración sin consumir los recursos de una ejecución completa. En esta prueba se verifica que cada modelo se ejecute sin interrupciones y que su salida sea un texto en español que no esté vacío. Si alguno de estos criterios no se cumple, se ajustará la configuración y se repetirá la prueba hasta obtener una ejecución correcta.
+
+\subsection{Experimentación}
+\label{sec:fase4}
+
+Esta fase constituye el núcleo del experimento y consiste en transcribir los 9 audios con ocho modelos de código abierto: Parakeet-TDT-0.6B-v3, Canary-1B-v2, Whisper Large-v3-Turbo, Whisper Large-v3, Whisper Small, Vosk, Wav2Vec 2.0 y SpeechBrain. Estos modelos corresponden a arquitecturas distintas, desde esquemas encoder-decoder y transductores hasta modelos con clasificación temporal conexionista (CTC) y sistemas híbridos de red neuronal con modelos ocultos de Markov, lo que permite contrastar enfoques de reconocimiento con características diferentes.
+
+Todos los modelos serán evaluados en configuración zero-shot, es decir, sin ajuste fino, y bajo el mismo procedimiento de entrada, de modo que cualquier diferencia en los resultados se atribuya al modelo y a las condiciones del audio, y no al tratamiento recibido. Como resultado de esta fase se obtendrán 72 transcripciones automáticas, denominadas hipótesis, que se almacenarán en la carpeta \texttt{transcripts\_hyp} del repositorio.
+
+\subsection{Postprocesamiento y medición}
+\label{sec:fase5}
+Las 72 hipótesis serán sometidas a la misma normalización aplicada a las transcripciones de referencia, para que ambos conjuntos de textos sean comparables. Posteriormente se calcularán dos métricas para cada combinación de audio y modelo. La primera es la tasa de error por palabra (WER), que se calcula mediante la ecuación \eqref{eq:wer}.
+\begin{equation}
+\mathrm{WER}(\%) = \frac{S + D + I}{N} \times 100
+\label{eq:wer}
+\end{equation}
+
+donde $S$ es el número de sustituciones, $D$ el de eliminaciones, $I$ el de inserciones y $N$ el total de palabras de la transcripción de referencia. Un valor de WER menor indica una transcripción más cercana al texto humano.
+
+La segunda métrica es el tiempo de procesamiento, que se calcula como el cociente entre el tiempo de cómputo del modelo y la duración del audio, según la ecuación \eqref{eq:rtf}. 
+\begin{equation}
+\mathrm{RTF} = \frac{t_{\mathrm{computo}}}{t_{\mathrm{audio}}}
+\label{eq:rtf}
+\end{equation}
+donde $t_{\mathrm{computo}}$ es el tiempo total de inferencia del modelo sobre todos los fragmentos de un audio, sin incluir la carga del modelo, y $t_{\mathrm{audio}}$ es la duración del audio. De esta forma, un valor menor a 1 indica que el modelo transcribe más rápido que el tiempo real.
+
+\subsection{Análisis estadístico}
+\label{sec:fase6}
+Primero, se aplicará estadística descriptiva al WER y al tiempo de procesamiento de cada modelo, mediante la media, la mediana y la desviación estándar. Luego, se realizará un análisis inferencial. Debido a que los ocho modelos se evalúan sobre los mismos nueve audios, las mediciones son pareadas y el audio actúa como bloque. Por esta razón, y dado el número reducido de bloques, se empleará la prueba de Friedman, que no supone normalidad, para determinar si existen diferencias globales entre los modelos.Si se detectan, los modelos se compararán por pares mediante la prueba post hoc de Nemenyi. que contrasta la diferencia entre los rangos promedio de cada par de modelos con una diferencia crítica. El nivel de significancia será $\alpha= 0{,}05$ y el tamaño del efecto de la prueba de Friedman se reportará con el coeficiente W de Kendall. El mismo procedimiento se aplica al tiempo de procesamiento.
+Dado el número reducido de audios, las pruebas detectan únicamente diferencias amplias entre modelos, por lo que modelos con desempeño cercano pueden resultar estadísticamente equivalentes.
+
+De igual manera, se calculará la correlación de Spearman entre cada métrica y las variables caracterizadas, el ruido y la velocidad de locución, para identificar cuál de ellas incide más en el desempeño de los modelos.
+
+\subsection{Síntesis y benchmark técnico}\label{sec:fase7}
+Finalmente, los resultados se integrarán en un benchmark comparativo que considerará tanto la precisión como el tiempo de procesamiento de los ocho modelos. A partir de este benchmark se seleccionará el modelo ASR óptimo para la transcripción de clases universitarias en español.
+
+Como el WER y el tiempo de procesamiento pueden favorecer a modelos distintos, la selección sigue un criterio de tres pasos. Primero, se descartan los modelos con $\mathrm{RTF} \geq 1$, porque no transcriben más rápido que el tiempo real, condición necesaria para una aplicación que opera en tiempo real. Segundo, entre los modelos restantes, el de menor rango promedio de WER es el referente y los modelos cuya diferencia con él no es estadísticamente significativa según la prueba de Nemenyi conforman el grupo superior. Tercero, dentro de ese grupo se elige el modelo con menor RTF promedio. Si ningún modelo cumple $\mathrm{RTF} < 1$, se elige el de menor rango promedio de WER y se reporta esta limitación.
+
+\subsection{Implementación}\label{sec:implementacion}
+El procedimiento se automatiza mediante scripts en Python organizados en el repositorio del proyecto, de modo que cualquier persona pueda repetir el experimento. El código se divide en cuatro módulos dentro de la carpeta \texttt{src}: el preprocesamiento, que convierte los audios a formato WAV de 16 kHz y un solo canal; la fragmentación, que divide cada audio en segmentos de hasta 20 segundos; la inferencia, que ejecuta cada modelo sobre los segmentos y guarda las hipótesis en \texttt{outputs/hypotheses} y la evaluación, que cual el WER con la librería \texttt{jiwer} y guarda las métricas en \texttt{outputs/metrics}. Además, las pruebas piloto se encuentran en la carpeta \texttt{notebooks} y las dependencias se listan en el archivo \texttt{requirements.txt}.
