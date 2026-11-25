@@ -71,7 +71,7 @@ def cargar_modelo(
         procesador = AutoProcessor.from_pretrained(repo)
         red = AutoModelForSpeechSeq2Seq.from_pretrained(
             repo,
-            torch_dtype=torch.float16 if disp == "cuda" else torch.float32,
+            dtype=torch.float16 if disp == "cuda" else torch.float32,
             low_cpu_mem_usage=True,
             use_safetensors=True,
         ).to(disp)
@@ -80,7 +80,7 @@ def cargar_modelo(
             model=red,
             tokenizer=procesador.tokenizer,
             feature_extractor=procesador.feature_extractor,
-            torch_dtype=red.dtype,
+            dtype=red.dtype,
             device=disp,
         )
         return "whisper", pipe
@@ -203,11 +203,19 @@ def _inicios_por_chunk(carpeta: Path) -> dict[str, float]:
     return inicios
 
 
-def _ruta_chunk(data_dir: Path, ruta_manifiesto: str, chunks_subdir: str) -> Path:
+def _ruta_chunk(
+    data_dir: Path, ruta_manifiesto: str, chunks_subdir: str, clase_id: str | None = None
+) -> Path:
     candidato = Path(ruta_manifiesto)
     if candidato.is_absolute() and candidato.exists():
         return candidato
-    opciones = [
+    opciones: list[Path] = []
+    partes = candidato.parts
+    if "chunks" in partes:
+        opciones.append(data_dir / Path(*partes[partes.index("chunks"):]))
+    if clase_id:
+        opciones.append(data_dir / chunks_subdir / clase_id / candidato.name)
+    opciones += [
         data_dir / chunks_subdir / candidato.name,
         data_dir / candidato,
         Path.cwd() / candidato,
@@ -225,6 +233,13 @@ def _versiones() -> dict[str, str]:
             versiones[nombre] = "no instalado"
     versiones["python"] = platform.python_version()
     return versiones
+
+
+def _hash_normalizador() -> str:
+    ruta = Path(__file__).with_name("text_normalizer.py") if "__file__" in globals() else Path("text_normalizer.py")
+    if ruta.exists():
+        return hashlib.sha256(ruta.read_bytes()).hexdigest()
+    return "embebido"
 
 
 def ejecutar_modelo(
@@ -265,9 +280,7 @@ def ejecutar_modelo(
         "gpu": _nombre_gpu(disp),
         "t_carga_seg": round(duracion_carga, 3),
         "versiones": _versiones(),
-        "normalizador_sha256": hashlib.sha256(
-            Path(__file__).with_name("text_normalizer.py").read_bytes()
-        ).hexdigest(),
+        "normalizador_sha256": _hash_normalizador(),
     }
     (Path(output_dir) / "run_config.json").write_text(
         json.dumps(configuracion, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -290,7 +303,7 @@ def ejecutar_modelo(
             for fila in grupo.itertuples():
                 if fila.sample_id in existentes:
                     continue
-                ruta_audio = _ruta_chunk(data_dir, fila.ruta_audio, chunks_subdir)
+                ruta_audio = _ruta_chunk(data_dir, fila.ruta_audio, chunks_subdir, clase_id)
                 texto, duracion = transcribir_temporizado(tipo, objeto, ruta_audio, disp)
                 if not texto.strip():
                     raise ValueError(f"Hipótesis vacía en {fila.sample_id} ({modelo})")

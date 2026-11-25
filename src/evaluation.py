@@ -265,7 +265,7 @@ def evaluar(
 
     alineaciones = {
         ruta.stem: json.loads(ruta.read_text(encoding="utf-8"))
-        for ruta in sorted((Path(align_dir) if align_dir else data_dir / "alignments").glob("clase*.json"))
+        for ruta in sorted(_carpeta_alineaciones(data_dir, align_dir).glob("clase*.json"))
     }
     referencias = cargar_referencias(data_dir, alineaciones)
     tabla_manifiesto = pd.read_csv(data_dir / manifiesto)
