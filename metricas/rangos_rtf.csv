@@ -1,0 +1,9 @@
+modelo,rango_promedio
+wav2vec2,1.0
+parakeet,2.111111111111111
+speechbrain,2.888888888888889
+canary,4.333333333333333
+whisper-turbo,4.666666666666667
+whisper-small,6.111111111111111
+vosk,6.888888888888889
+whisper-large-v3,8.0

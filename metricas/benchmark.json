@@ -1,0 +1,13 @@
+{
+  "referente": "canary",
+  "grupo_superior": [
+    "canary",
+    "parakeet",
+    "whisper-large-v3",
+    "whisper-small",
+    "whisper-turbo"
+  ],
+  "seleccionado": "parakeet",
+  "rtf_medio": 0.01640882894849327,
+  "limitacion": null
+}

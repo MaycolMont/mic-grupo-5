@@ -1,0 +1,16 @@
+{
+  "wer":{
+    "chi2":43.1851851852,
+    "pvalue":0.0000003072,
+    "kendall_W":0.6854791299,
+    "significativo":true,
+    "diferencia_critica":3.4997569775
+  },
+  "rtf":{
+    "chi2":61.7407407407,
+    "pvalue":0.0000000001,
+    "kendall_W":0.9800117578,
+    "significativo":true,
+    "diferencia_critica":3.4997569775
+  }
+}

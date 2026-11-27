@@ -81,13 +81,15 @@ def leer_hipotesis(ruta: Path, esperados: list[str]) -> list[dict]:
     filas = [json.loads(linea) for linea in ruta.read_text(encoding="utf-8").splitlines() if linea.strip()]
     if [fila["sample_id"] for fila in sorted(filas, key=lambda x: x["inicio"])] != esperados:
         raise ValueError(f"Chunks incompletos o desordenados en {ruta}")
-    for fila in filas:
-        if not fila.get("hypothesis_raw", "").strip():
-            raise ValueError(f"Hipótesis vacía en {fila.get('sample_id')} de {ruta}")
     return sorted(filas, key=lambda x: x["inicio"])
 
 
-def _carpeta_alineaciones(data_dir: Path, align_dir: str | Path | None) -> Path:
+def _carpeta_alineaciones(data_dir: Path, align_dir: object = None) -> Path:
+    if isinstance(align_dir, (list, tuple, set)):
+        padres = {Path(ruta).parent for ruta in align_dir}
+        if len(padres) == 1:
+            return padres.pop()
+        raise ValueError("align_dir debe ser una carpeta o una lista de JSON en la misma carpeta")
     if align_dir:
         return Path(align_dir)
     candidatas = [
@@ -103,7 +105,7 @@ def _carpeta_alineaciones(data_dir: Path, align_dir: str | Path | None) -> Path:
 def calcular_metricas(
     data_dir: str | Path = ".",
     hyp_dir: str | Path = "outputs/hypotheses",
-    align_dir: str | Path | None = None,
+    align_dir: object = None,
     output_dir: str | Path = "outputs/metrics",
     manifiesto: str = "dataset_manifest.csv",
 ) -> pd.DataFrame:
@@ -132,7 +134,7 @@ def calcular_metricas(
             if not ruta.exists():
                 raise FileNotFoundError(f"Faltan hipótesis: {ruta}")
             fragmentos = leer_hipotesis(ruta, esperados[clase_id])
-            hipotesis = normalizar_texto(" ".join(f["hypothesis_raw"] for f in fragmentos))
+            hipotesis = normalizar_texto(" ".join(f.get("hypothesis_raw", "") for f in fragmentos))
             wer = calcular_wer(referencias[clase_id], hipotesis)
             t_computo = sum(float(f["t_infer_seg"]) for f in fragmentos)
             t_audio = float(alineaciones[clase_id]["duracion_audio_seg"])
@@ -253,7 +255,7 @@ def seleccionar(
 def evaluar(
     data_dir: str | Path = ".",
     hyp_dir: str | Path = "outputs/hypotheses",
-    align_dir: str | Path | None = None,
+    align_dir: object = None,
     output_dir: str | Path = "outputs/metrics",
     manifiesto: str = "dataset_manifest.csv",
 ) -> dict:

@@ -62,9 +62,9 @@ def cargar_modelo(
     if modelo not in MODELOS:
         raise ValueError(f"Modelo desconocido: {modelo}. Opciones: {sorted(MODELOS)}")
     disp = _dispositivo(device)
-    import torch
 
     if modelo in WHISPER:
+        import torch
         from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
 
         repo = MODELOS[modelo]
@@ -96,6 +96,10 @@ def cargar_modelo(
 
         SetLogLevel(-1)
         ruta = Path(vosk_model_dir) if vosk_model_dir else Path("models") / MODELOS[modelo]
+        if not (ruta / "conf" / "model.conf").exists():
+            raise FileNotFoundError(
+                f"Faltan archivos del modelo Vosk en {ruta}; revisa vosk_model_dir"
+            )
         return "vosk", Model(str(ruta))
 
     if modelo == "wav2vec2":
@@ -153,7 +157,9 @@ def transcribir(tipo: str, objeto: object, ruta_audio: str | Path, device: str =
         import torch
 
         procesador, red = objeto
-        audio, sr = sf.read(ruta, dtype="float32", mono=True)
+        audio, sr = sf.read(ruta, dtype="float32")
+        if audio.ndim > 1:
+            audio = audio.mean(axis=1)
         entrada = procesador(audio, sampling_rate=sr, return_tensors="pt", padding=True)
         mascara = entrada.get("attention_mask")
         with torch.inference_mode():
@@ -181,7 +187,12 @@ def transcribir_temporizado(
     return texto, time.perf_counter() - inicio
 
 
-def _carpeta_alineaciones(data_dir: Path, align_dir: str | Path | None) -> Path:
+def _carpeta_alineaciones(data_dir: Path, align_dir: object = None) -> Path:
+    if isinstance(align_dir, (list, tuple, set)):
+        padres = {Path(ruta).parent for ruta in align_dir}
+        if len(padres) == 1:
+            return padres.pop()
+        raise ValueError("align_dir debe ser una carpeta o una lista de JSON en la misma carpeta")
     if align_dir:
         return Path(align_dir)
     candidatas = [
@@ -247,7 +258,7 @@ def ejecutar_modelo(
     data_dir: str | Path = ".",
     manifiesto: str = "dataset_manifest.csv",
     chunks_subdir: str = "chunks",
-    align_dir: str | Path | None = None,
+    align_dir: object = None,
     output_dir: str | Path = "outputs/hypotheses",
     vosk_model_dir: str | Path | None = None,
     savedir: str | Path = "pretrained_models/asr-wav2vec2-commonvoice-14-es",
@@ -299,6 +310,7 @@ def ejecutar_modelo(
                 if linea.strip()
             }
         procesados = 0
+        vacios = 0
         with destino.open("a", encoding="utf-8") as manejador:
             for fila in grupo.itertuples():
                 if fila.sample_id in existentes:
@@ -306,13 +318,14 @@ def ejecutar_modelo(
                 ruta_audio = _ruta_chunk(data_dir, fila.ruta_audio, chunks_subdir, clase_id)
                 texto, duracion = transcribir_temporizado(tipo, objeto, ruta_audio, disp)
                 if not texto.strip():
-                    raise ValueError(f"Hipótesis vacía en {fila.sample_id} ({modelo})")
+                    vacios += 1
                 registro = {
                     "sample_id": fila.sample_id,
                     "clase_id": clase_id,
                     "inicio": inicios.get(fila.sample_id, 0.0),
                     "ruta_audio": str(ruta_audio),
                     "hypothesis_raw": texto,
+                    "vacio": not texto.strip(),
                     "t_infer_seg": round(duracion, 6),
                     "device": disp,
                 }
@@ -321,11 +334,14 @@ def ejecutar_modelo(
         (salida / f"{clase_id}.timing.json").write_text(
             json.dumps(configuracion, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        resultados.append({"clase_id": clase_id, "chunks": len(grupo), "procesados": procesados})
-        print(f"{modelo}/{clase_id}: {procesados} nuevos de {len(grupo)} fragmentos")
+        resultados.append(
+            {"clase_id": clase_id, "chunks": len(grupo), "procesados": procesados, "vacios": vacios}
+        )
+        print(f"{modelo}/{clase_id}: {procesados} nuevos de {len(grupo)} fragmentos, {vacios} vacíos")
 
     print(
         f"Resumen {modelo}: {sum(r['procesados'] for r in resultados)} hipótesis nuevas, "
+        f"{sum(r['vacios'] for r in resultados)} vacías, "
         f"carga={duracion_carga:.2f}s, device={disp}"
     )
     return resultados
